@@ -1,5 +1,9 @@
-import { validateId } from "../middlewares/validate-id.middleware.js";
+
 import { Router } from "express";
+
+import { authenticateToken } from "../middlewares/auth.middleware.js";
+import { validateId } from "../middlewares/validate-id.middleware.js";
+import { uploadImage } from "../middlewares/upload.middleware.js";
 
 import {
   createPost,
@@ -19,23 +23,24 @@ import {
   getComments
 } from "../controllers/comment.controller.js";
 
-import { authenticateToken } from "../middlewares/auth.middleware.js";
-import { uploadImage } from "../middlewares/upload.middleware.js";
-
 const router = Router();
 
+// Todas as rotas de publicações exigem autenticação
 router.use(authenticateToken);
 
+// Publicações
 router.post("/", uploadImage, createPost);
 router.get("/", getPosts);
-router.get("/:id", getPostById);
-router.patch("/:id", uploadImage, updatePost);
-router.delete("/:id", deletePost);
+router.get("/:id", validateId, getPostById);
+router.patch("/:id", validateId, uploadImage, updatePost);
+router.delete("/:id", validateId, deletePost);
 
-router.post("/:id/likes", likePost);
-router.delete("/:id/likes", unlikePost);
+// Curtidas
+router.post("/:id/likes", validateId, likePost);
+router.delete("/:id/likes", validateId, unlikePost);
 
-router.post("/:id/comments", createComment);
-router.get("/:id/comments", getComments);
+// Comentários
+router.post("/:id/comments", validateId, createComment);
+router.get("/:id/comments", validateId, getComments);
 
 export default router;

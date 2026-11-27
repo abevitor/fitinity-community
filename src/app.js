@@ -19,19 +19,11 @@ app.use(express.json({ limit: "1mb" }));
 
 app.use("/uploads", express.static("uploads"));
 
-app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Fitinity Community API está funcionando!"
-  });
-});
-
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/comments", commentRoutes);
 
-// Sempre depois das rotas
 app.use(notFound);
 app.use(errorHandler);
 
