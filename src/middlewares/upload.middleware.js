@@ -2,10 +2,25 @@
 import multer from "multer";
 import path from "path";
 import crypto from "crypto";
+import fs from "fs";
+import { fileURLToPath } from "url";
+
+// Caminho absoluto do arquivo atual
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Diretório de armazenamento das imagens
+// Considerando que este arquivo está diretamente dentro de src
+const uploadDir = path.join(__dirname, "uploads");
+
+// Cria a pasta caso ela não exista
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
 
 const storage = multer.diskStorage({
   destination: (req, file, callback) => {
-    callback(null, "uploads/");
+    callback(null, uploadDir);
   },
 
   filename: (req, file, callback) => {
@@ -16,13 +31,20 @@ const storage = multer.diskStorage({
   }
 });
 
+// Tipos MIME permitidos
 const allowedMimeTypes = [
   "image/jpeg",
   "image/png",
   "image/webp"
 ];
 
-const allowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+// Extensões permitidas
+const allowedExtensions = [
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp"
+];
 
 const multerUpload = multer({
   storage,
@@ -47,6 +69,7 @@ const multerUpload = multer({
   }
 });
 
+// Middleware de upload
 export function uploadImage(req, res, next) {
   multerUpload.single("image")(req, res, (error) => {
     if (!error) {
